@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>肚肚品項銷售快查</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#14202e;--mute:#667085;--line:#e3e6ea;--accent:#ff7a1a;--up:#1f9d55;--down:#d93025}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+header{background:var(--ink);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;font-weight:700}
+header .who{margin-left:auto;font-size:13px;opacity:.85}
+header button{background:transparent;color:#fff;border:1px solid #fff6;padding:4px 10px;border-radius:6px;cursor:pointer}
+main{max-width:1400px;margin:0 auto;padding:18px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+label.f{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px}
+input,select,button{font:inherit;font-size:15px}
+input[type=text],input[type=password],input[type=date],input[type=search],select{border:1px solid #cfd4da;border-radius:7px;padding:8px 10px;background:#fff;color:var(--ink)}
+button.btn{border:0;border-radius:7px;padding:9px 16px;cursor:pointer;background:#eef0f3;color:var(--ink);min-height:40px}
+button.pri{background:var(--accent);color:#fff;font-weight:700}
+button.btn:disabled{opacity:.5;cursor:default}
+button.chip{border:1px solid #cfd4da;background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;font-size:13px}
+button.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.err{color:var(--down);font-size:14px;margin-top:8px;white-space:pre-wrap}
+.note{color:var(--mute);font-size:13px}
+#login{max-width:420px;margin:40px auto}
+#login .row{flex-direction:column;align-items:stretch}
+.prog{height:8px;background:#eef0f3;border-radius:6px;overflow:hidden;margin-top:12px;display:none}
+.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.opt{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.opt label{font-size:14px;display:flex;gap:6px;align-items:center;cursor:pointer}
+.sub{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:10px;padding:10px 12px;background:#fafbfc;border:1px solid var(--line);border-radius:8px}
+.grid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:14px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+#itemList{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:8px}
+#itemList label{display:flex;gap:8px;align-items:center;padding:7px 10px;border-bottom:1px solid #f0f2f4;cursor:pointer;font-size:14px}
+#itemList label:hover{background:#fafbfc}
+#itemList .n{flex:1}
+#itemList .q{color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+#itemList .pin{border:0;background:none;cursor:pointer;font-size:15px;color:#c3c8cf;padding:0 2px}
+#itemList .pin.on{color:var(--accent)}
+#itemList .grp{padding:5px 10px;font-size:12px;color:var(--mute);background:#f6f7f9}
+.kpis{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 12px}
+.kpi{flex:1 1 150px;background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.kpi b{display:block;font-size:21px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--mute)}
+.kpi small{font-size:12px;font-weight:600}
+.scroll{overflow:auto;max-height:640px;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid #eef0f3;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:#f3f4f6;cursor:pointer;user-select:none;font-weight:600;z-index:1}
+th.l,td.l{text-align:left}
+th.g{background:#eaf1fb}
+tr.mine td{background:#fff6ee}
+tr.zero td{color:#9aa3ad}
+.up{color:var(--up)}.down{color:var(--down)}
+.tag{display:inline-block;font-size:11px;background:#ffe7d4;color:#a14a00;border-radius:4px;padding:0 5px;margin-left:6px}
+.sel{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.sel span{background:#e8f0fd;color:#174ea6;border-radius:6px;padding:2px 8px;font-size:13px}
+details summary{cursor:pointer;color:var(--mute);font-size:13px}
+textarea{width:100%;font:13px/1.4 monospace;border:1px solid #cfd4da;border-radius:7px;padding:8px}
+.hidden{display:none!important}
+tr.flag td{background:#fff3e6}
+#pVerdict p{margin:6px 0;font-size:15px}
+#pVerdict b.big{font-size:18px}
+#pItems label{font-size:14px;display:flex;gap:6px;align-items:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>肚肚品項銷售快查</h1>
+  <span class="who" id="who"></span>
+  <button id="logoutBtn" class="hidden">登出</button>
+</header>
+<main>
+
+<section id="login" class="card">
+  <div id="quick" class="hidden" style="text-align:center">
+    <h2 style="margin:0 0 4px;font-size:18px">肚肚品項銷售快查</h2>
+    <p class="note" style="margin:0 0 16px" id="quickWho"></p>
+    <button class="btn pri" id="quickBtn" style="width:100%;font-size:18px;min-height:52px">登入</button>
+    <p style="margin:14px 0 0"><a href="#" id="changeAcc" class="note">更換帳號</a></p>
+  </div>
+  <div id="full">
+    <h2 style="margin:0 0 6px;font-size:18px">第一次使用：登入肚肚</h2>
+    <p class="note" style="margin:0 0 12px">填肚肚後台的帳號。填一次後會記在這台電腦，之後只要按「登入」。</p>
+    <div class="row">
+      <label class="f">企業代碼<input type="text" id="lgCode" autocomplete="organization"></label>
+      <label class="f">帳號<input type="text" id="lgUser" autocomplete="username"></label>
+      <label class="f">密碼<input type="password" id="lgPass" autocomplete="current-password"></label>
+      <label style="font-size:13px;color:var(--mute)"><input type="checkbox" id="lgRemember" checked> 記住帳號密碼（只存在這台電腦的瀏覽器）</label>
+      <button class="btn pri" id="lgBtn">登入</button>
+    </div>
+  </div>
+  <div class="err" id="lgErr"></div>
+</section>
+
+<section id="app" class="hidden">
+  <div class="row" style="gap:6px;margin-bottom:12px">
+    <button class="chip on" data-tab="rank">品項排名</button>
+    <button class="chip" data-tab="promo">活動成效分析</button>
+  </div>
+  <div id="tabPromo" class="hidden">
+    <div class="card">
+      <div class="row">
+        <label class="f">品項關鍵字<input type="text" id="pKw" value="焙栗糰子" style="width:150px"></label>
+        <label class="f">活動通路<select id="pCh"><option value="panda">熊貓</option><option value="uber">Uber</option><option value="nidin">你訂</option><option value="store">門市現場</option></select></label>
+        <label class="f">活動開始<input type="date" id="pActS"></label>
+        <label class="f">活動結束<input type="date" id="pActE"></label>
+        <label class="f">基準期：活動前<select id="pBaseN"><option value="7">7 天</option><option value="14" selected>14 天</option><option value="21">21 天</option><option value="28">28 天</option></select></label>
+        <label class="f">範圍<select id="pScope"><option value="mine">我的門市</option><option value="all">全台</option></select></label>
+        <button class="btn pri" id="pRun">分析</button>
+      </div>
+      <div class="note" id="pEst" style="margin-top:8px"></div>
+      <div class="prog" id="pProg"><i></i></div>
+      <div class="note" id="pStatus" style="margin-top:8px"></div>
+      <div class="err" id="pErr"></div>
+    </div>
+    <div id="pResult" class="hidden">
+      <div class="card">
+        <div class="row" style="justify-content:space-between"><b>包含的品項</b><button class="btn" id="pXls">匯出 Excel</button></div>
+        <div id="pItems" class="row" style="gap:12px;margin-top:8px"></div>
+      </div>
+      <div class="card" id="pVerdict"></div>
+      <div class="card"><b>每日杯數：選取品項（依通路）</b><div style="height:300px;margin-top:8px"><canvas id="pChart1"></canvas></div></div>
+      <div class="card"><b>每日杯數：全部飲品（依通路）</b><span class="note">　看門市整體有沒有被活動吃掉</span><div style="height:300px;margin-top:8px"><canvas id="pChart2"></canvas></div></div>
+      <div class="card"><b>通路對比：選取品項</b><div class="scroll" style="margin-top:8px"><table id="pT1"></table></div></div>
+      <div class="card"><b>通路對比：全部飲品</b><div class="scroll" style="margin-top:8px"><table id="pT2"></table></div></div>
+      <div class="card"><b>各店明細</b><span class="note">　日均杯數；橘底＝活動通路增加、門市現場減少（可能有移轉）</span><div class="scroll" style="margin-top:8px"><table id="pT3"></table></div></div>
+    </div>
+  </div>
+  <div id="tabRank">
+  <div class="card">
+    <div class="row">
+      <label class="f">開始日期<input type="date" id="dStart"></label>
+      <label class="f">結束日期<input type="date" id="dEnd"></label>
+      <label class="f">日期口徑
+        <select id="dType"><option value="reports">營業日</option><option value="sales">系統日</option></select>
+      </label>
+      <label class="f">撈取範圍
+        <select id="fetchScope"><option value="all">全台</option><option value="mine">只撈我的門市</option></select>
+      </label>
+      <div class="row" style="gap:6px">
+        <button class="chip" data-q="y">昨日</button>
+        <button class="chip" data-q="7">近7天</button>
+        <button class="chip" data-q="m">本月</button>
+        <button class="chip" data-q="lm">上月</button>
+      </div>
+      <button class="btn pri" id="runBtn">撈資料</button>
+    </div>
+    <div class="opt">
+      <label><input type="checkbox" id="useCmp"> 跟另一段期間比較</label>
+      <label><input type="checkbox" id="useDaily"> 逐日拆開（每天一欄）</label>
+      <span class="note" id="estimate"></span>
+    </div>
+    <div class="sub hidden" id="cmpBox">
+      <label class="f">比較期間：開始<input type="date" id="cStart"></label>
+      <label class="f">結束<input type="date" id="cEnd"></label>
+      <span class="note">比較期間可以自己選，例如活動前一週、去年同期。</span>
+    </div>
+    <div class="prog" id="prog"><i></i></div>
+    <div class="note" id="status" style="margin-top:8px"></div>
+    <div class="err" id="runErr"></div>
+  </div>
+
+  <div class="grid hidden" id="result">
+    <div class="card">
+      <b>選品項</b> <span class="note">（可複選加總；大中杯自動合併；☆ 釘選常用）</span>
+      <input type="search" id="itemSearch" placeholder="搜尋品項，例：焙栗" style="width:100%;margin-top:8px">
+      <div class="row" style="margin-top:8px;gap:6px">
+        <button class="chip" id="selMatch">勾選搜尋結果</button>
+        <button class="chip" id="selClear">清除勾選</button>
+      </div>
+      <div id="itemList"></div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div class="row" style="gap:6px">
+          <button class="chip on" data-scope="all">全台</button>
+          <button class="chip" data-scope="mine">我的門市</button>
+        </div>
+        <button class="btn" id="xlsBtn" disabled>匯出 Excel</button>
+      </div>
+      <div class="sel" id="selShow"></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="scroll"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+      <p class="note" style="margin:8px 0 0">點購率 ＝ 選取品項杯數 ÷ 該店總杯數（總杯數不含「其它」分類的提袋、加購品）。通路依肚肚的商品分類判斷：你訂、Uber、熊貓分類以外的都算門市現場。</p>
+      <details style="margin-top:12px">
+        <summary>編輯「我的門市」名單（門市代號，逗號分隔）</summary>
+        <textarea id="mineEdit" rows="3"></textarea>
+        <button class="btn" id="mineSave" style="margin-top:6px">儲存名單</button>
+      </details>
+    </div>
+  </div>
+  </div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+{
+const API='https://pos-api.dudooeat.com';
+const DEFAULT_MINE=['005','006','010','013','015','016','021','024','026','027','040','048','066','069','083','085','092','097','109','116','156','159','185','188','189','192','208'];
+const SEC_PER_QUERY=0.35;
+const $=id=>document.getElementById(id);
+const S={token:null,expire:null,user:null,stores:[],res:null,range:null,selected:new Set(),scope:'all',sort:{k:'total',d:-1},cache:{}};
+const ls={get(k,d){try{const v=localStorage.getItem('ddq.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ddq.'+k,JSON.stringify(v))}catch(e){}}};
+const ss={get(k){try{return JSON.parse(sessionStorage.getItem('ddq.'+k))}catch(e){return null}},set(k,v){try{sessionStorage.setItem('ddq.'+k,JSON.stringify(v))}catch(e){}},del(k){try{sessionStorage.removeItem('ddq.'+k)}catch(e){}}};
+let MINE=new Set(ls.get('mine',DEFAULT_MINE));
+let PINS=new Set(ls.get('pins',[]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('zh-TW');
+const pct=(a,b)=>b?(a/b*100).toFixed(1)+'%':'-';
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
+const md=s=>{const d=parse(s);return (d.getMonth()+1)+'/'+d.getDate()};
+function daysBetween(a,b){const out=[];for(let d=parse(a);d<=parse(b);d.setDate(d.getDate()+1))out.push(ymd(d));return out}
+function form(obj){return new URLSearchParams(obj).toString()}
+
+/* ---------- 登入 ---------- */
+async function doLogin(c){
+  const r=await fetch(API+'/auth/login',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded; charset=UTF-8','Accept':'application/json'},body:form({code:c.code,username:c.username,password:c.password})});
+  const j=await r.json().catch(()=>null);
+  const d=j&&(j.data||j);
+  if(!j||j.success===false||!d||!d.access_token){
+    const msg=j&&j.error&&(j.error.message||j.error)||('HTTP '+r.status);
+    throw new Error('登入失敗：'+(typeof msg==='string'?msg:JSON.stringify(msg)));
+  }
+  setSession({token:d.access_token,expire:d.expire_at,user:d.username||c.username,stores:(d.store_list||[]).map(s=>({id:String(s.company_id),hid:String(s.hierarchy_id),code:String(s.store_code||''),name:String(s.name||s.short_name||'')}))});
+  return true;
+}
+async function login(){
+  $('lgErr').textContent='';
+  const c={code:$('lgCode').value.trim(),username:$('lgUser').value.trim(),password:$('lgPass').value};
+  if(!c.code||!c.username||!c.password){$('lgErr').textContent='請填寫企業代碼、帳號與密碼';return}
+  $('lgBtn').disabled=true;$('lgBtn').textContent='登入中…';
+  try{await doLogin(c);ls.set('cred',$('lgRemember').checked?c:{code:c.code,username:c.username});$('lgPass').value=''}
+  catch(e){$('lgErr').textContent=e.message}
+  finally{$('lgBtn').disabled=false;$('lgBtn').textContent='登入'}
+}
+async function quickLogin(){
+  const c=ls.get('cred',null);if(!c||!c.password){showLogin();return}
+  $('lgErr').textContent='';$('quickBtn').disabled=true;$('quickBtn').textContent='登入中…';
+  try{await doLogin(c)}
+  catch(e){ls.set('cred',{code:c.code,username:c.username});showLogin(e.message+'\n（記住的密碼可能已經改過，請重新輸入）')}
+  finally{$('quickBtn').disabled=false;$('quickBtn').textContent='登入'}
+}
+function showLogin(msg){
+  const c=ls.get('cred',null);const quick=!!(c&&c.password);
+  $('quick').classList.toggle('hidden',!quick);$('full').classList.toggle('hidden',quick);
+  if(c){$('lgCode').value=c.code||'';$('lgUser').value=c.username||''}
+  if(quick)$('quickWho').textContent='帳號：'+c.username;
+  $('lgErr').textContent=msg||'';
+}
+function expDate(v){if(!v)return null;if(/^\d+$/.test(String(v))){const n=+v;return new Date(n>1e12?n:n*1000)}const d=new Date(String(v).replace(' ','T'));return isNaN(d)?null:d}
+function setSession(s){
+  Object.assign(S,s);ss.set('sess',s);
+  if(!S.stores.length){$('lgErr').textContent='登入成功，但沒有取得門市清單，請把這個畫面截圖給 Claude。';return}
+  $('login').classList.add('hidden');$('app').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');
+  const ed=expDate(S.expire);
+  $('who').textContent=S.user+'｜可查 '+S.stores.length+' 間門市'+(ed?'｜登入有效至 '+ed.toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'');
+  estimate();
+}
+function logout(msg){
+  ss.del('sess');S.token=null;
+  $('app').classList.add('hidden');$('login').classList.remove('hidden');$('logoutBtn').classList.add('hidden');$('who').textContent='';
+  showLogin(msg);
+}
+
+/* ---------- 撈資料 ---------- */
+const BASE={tag_id:'0',item_type:'4',item_sub:'0',item_view:'item_category',
+  mealtype:'["onsite"," arrival"," takeout"," delivery"]',
+  itemset:'["singleItem"," setItem"," subItem"]',category_type:'["0"]'};
+class AuthErr extends Error{}
+async function q(store,start,end,type){
+  const key=[store.id,start,end,type].join('|');
+  if(S.cache[key])return S.cache[key];
+  const body=form({start_date:start,end_date:end,hierarchy_id:store.hid,company_id:JSON.stringify([store.id]),...BASE});
+  const r=await fetch(API+'/statistics/getItemRefinedList?type='+encodeURIComponent(type),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded; charset=UTF-8','Accept':'application/json','Access-Token':S.token},body});
+  const j=await r.json();
+  if(j&&j.success===false){const c=j.error&&j.error.code;if(c==100)throw new AuthErr('登入已過期');throw new Error(j.error&&j.error.message||'查詢失敗')}
+  const rows=[];
+  for(const cat of (j.data||[]))for(const d of (cat.detail||[]))rows.push({n:String(d.item_name),c:String(d.category_name||cat.category_name||''),q:+d.num||0,r:+(d.totalRevenue??d.revenue)||0});
+  S.cache[key]=rows;
+  return rows;
+}
+function fetchStores(){return $('fetchScope').value==='mine'?S.stores.filter(s=>MINE.has(s.code)):S.stores}
+function plan(){
+  const start=$('dStart').value,end=$('dEnd').value;
+  const daily=$('useDaily').checked,cmp=$('useCmp').checked&&!daily;
+  const periods=[];
+  if(!start||!end||start>end)return {err:'請確認日期區間'};
+  if(daily){const ds=daysBetween(start,end);if(ds.length>31)return {err:'逐日拆開最多 31 天'};ds.forEach(d=>periods.push({key:'d:'+d,start:d,end:d}))}
+  else periods.push({key:'main',start,end});
+  if(cmp){const cs=$('cStart').value,ce=$('cEnd').value;if(!cs||!ce||cs>ce)return {err:'請確認比較期間'};periods.push({key:'cmp',start:cs,end:ce})}
+  return {start,end,daily,cmp,periods};
+}
+function estimate(){
+  const p=plan();if(p.err){$('estimate').textContent='';return}
+  const stores=fetchStores();let n=0;
+  for(const per of p.periods)for(const s of stores)if(!S.cache[[s.id,per.start,per.end,$('dType').value].join('|')])n++;
+  const sec=Math.round(n*SEC_PER_QUERY);
+  $('estimate').textContent=n?('預估約 '+(sec<60?sec+' 秒':Math.round(sec/60*10)/10+' 分鐘')+'（'+stores.length+' 間 × '+p.periods.length+(p.daily?' 天':' 段期間')+'）'):'這些資料已撈過，會直接顯示';
+}
+async function run(retried){
+  const p=plan(),type=$('dType').value;
+  $('runErr').textContent='';
+  if(p.err){$('runErr').textContent=p.err;return}
+  const stores=fetchStores();
+  const jobs=[];for(const per of p.periods)for(const s of stores)jobs.push({per,s});
+  const res={};p.periods.forEach(per=>res[per.key]={});
+  const failed=[];let done=0,authFail=false;
+  $('runBtn').disabled=true;$('prog').style.display='block';
+  const t0=performance.now();
+  const tick=()=>{$('prog').firstElementChild.style.width=(done/jobs.length*100)+'%';$('status').textContent='撈取中… '+done+' / '+jobs.length+'（一次查一間，確保數字正確）'};
+  tick();
+  /* 一次只查一間：肚肚伺服器在同時多筆查詢時，偶爾會把整間店的數字算成兩倍（2026-12-14 實測） */
+  for(const {per,s} of jobs){
+    if(authFail)break;
+    let ok=false;
+    for(let a=0;a<3&&!ok&&!authFail;a++){try{res[per.key][s.id]=await q(s,per.start,per.end,type);ok=true}catch(e){if(e instanceof AuthErr)authFail=true;else await new Promise(r=>setTimeout(r,600*(a+1)))}}
+    if(!ok&&!authFail)failed.push(per.start+(per.start!==per.end?'～'+per.end:'')+' '+s.code+' '+s.name);
+    done++;tick();
+  }
+  $('runBtn').disabled=false;$('prog').style.display='none';
+  if(authFail){
+    const c=ls.get('cred',null);
+    if(!retried&&c&&c.password){try{$('status').textContent='登入已過期，自動重新登入中…';await doLogin(c);return run(true)}catch(e){}}
+    logout('登入已過期，請重新登入後再查詢。');return}
+  S.res=res;S.range={...p,type,fetchedAll:$('fetchScope').value==='all',stores:new Set(stores.map(s=>s.id))};
+  if(!S.range.fetchedAll&&S.scope==='all'){S.scope='mine';document.querySelectorAll('[data-scope]').forEach(x=>x.classList.toggle('on',x.dataset.scope==='mine'))}
+  const sec=((performance.now()-t0)/1000).toFixed(1);
+  $('status').textContent='完成：'+p.start+' ～ '+p.end+(p.cmp?'，比較 '+$('cStart').value+' ～ '+$('cEnd').value:'')+(p.daily?'（逐日）':'')+'，'+stores.length+' 間門市，用時 '+sec+' 秒';
+  if(failed.length)$('runErr').textContent='以下撈取失敗（已重試 3 次），結果未包含：'+failed.join('、');
+  buildItems();$('result').classList.remove('hidden');render();estimate();
+}
+
+/* ---------- 品項整理 ---------- */
+function split(name){const n=name.replace(/\s+/g,'');const m=n.match(/^(.+?)(Ｍ|M)$/);if(m)return{base:m[1],size:'M'};const l=n.match(/^(.+?)(Ｌ|L)$/);if(l)return{base:l[1],size:'L'};return{base:n,size:'L'}}
+function channel(cat){const c=cat.toLowerCase();if(c.includes('你訂'))return'nidin';if(c.includes('uber'))return'uber';if(c.includes('熊貓')||c.includes('panda'))return'panda';if(c.includes('平台'))return'otherPf';return'store'}
+const isOther=cat=>cat.replace(/\s/g,'')==='其它';
+let ITEMS=[];
+function mainKeys(){return Object.keys(S.res).filter(k=>k!=='cmp')}
+function buildItems(){
+  const agg={};
+  for(const k of mainKeys())for(const id in S.res[k])for(const d of S.res[k][id]){const {base}=split(d.n);(agg[base]=agg[base]||{name:base,q:0,other:isOther(d.c)}).q+=d.q}
+  ITEMS=Object.values(agg).sort((a,b)=>b.q-a.q);
+  for(const k of [...S.selected])if(!agg[k])S.selected.delete(k);
+  drawItems();
+}
+function drawItems(){
+  const kw=$('itemSearch').value.replace(/\s+/g,'');
+  const list=ITEMS.filter(x=>!kw||x.name.includes(kw));
+  const pinned=list.filter(x=>PINS.has(x.name)),rest=list.filter(x=>!PINS.has(x.name));
+  const row=x=>`<label><input type="checkbox" data-n="${esc(x.name)}"${S.selected.has(x.name)?' checked':''}><span class="n">${esc(x.name)}</span><span class="q">${fmt(x.q)} 杯</span><button class="pin${PINS.has(x.name)?' on':''}" data-pin="${esc(x.name)}" title="釘選">${PINS.has(x.name)?'★':'☆'}</button></label>`;
+  $('itemList').innerHTML=(pinned.length?'<div class="grp">釘選</div>'+pinned.map(row).join('')+'<div class="grp">全部品項</div>':'')+(rest.map(row).join('')||(!pinned.length?'<div class="note" style="padding:10px">找不到符合的品項</div>':''));
+}
+
+/* ---------- 計算 ---------- */
+function tally(rows,sel){
+  const o={L:0,M:0,rev:0,storeCups:0,store:0,nidin:0,uber:0,panda:0,otherPf:0};
+  for(const x of rows||[]){
+    if(!isOther(x.c))o.storeCups+=x.q;
+    const {base,size}=split(x.n);
+    if(sel.has(base)){if(size==='M')o.M+=x.q;else o.L+=x.q;o.rev+=x.r;o[channel(x.c)]+=x.q}
+  }
+  o.total=o.L+o.M;return o;
+}
+function compute(){
+  const sel=S.selected,R=S.range,rows=[];
+  const days=R.daily?R.periods.filter(p=>p.key.startsWith('d:')).map(p=>p.start):null;
+  for(const s of S.stores){
+    if(!R.stores.has(s.id))continue;
+    let t,open,dayVals=null;
+    if(days){
+      t={L:0,M:0,rev:0,storeCups:0,store:0,nidin:0,uber:0,panda:0,otherPf:0,total:0};open=false;dayVals=[];
+      for(const d of days){const rr=S.res['d:'+d][s.id];if(rr&&rr.length)open=true;const x=tally(rr,sel);dayVals.push(x.total);for(const k in t)t[k]+=x[k]}
+    }else{const rr=S.res.main[s.id];open=!!(rr&&rr.length);t=tally(rr,sel)}
+    const row={code:s.code,name:s.name.replace(/^得正#/,'').replace(/計劃$/,''),mine:MINE.has(s.code),open,...t,rate:t.storeCups?t.total/t.storeCups:0,dayVals};
+    if(R.cmp){const c=tally(S.res.cmp[s.id],sel);row.cTotal=c.total;row.cRate=c.storeCups?c.total/c.storeCups:0;row.diff=row.total-c.total;row.growth=c.total?row.diff/c.total:null}
+    rows.push(row);
+  }
+  const open=rows.filter(r=>r.open);
+  if(R.fetchedAll)[...open].sort((a,b)=>b.total-a.total||b.rev-a.rev).forEach((r,i)=>r.natRank=i+1);
+  return {rows,days};
+}
+function columns(days){
+  const R=S.range;const hasOther=LAST_HAS_OTHERPF;
+  const c=[['rank','排名'],['natRank','全台排名'],['code','代號','l'],['name','門市','l'],['total','合計杯數']];
+  if(days)days.forEach((d,i)=>c.push(['day'+i,md(d),'','g']));
+  c.push(['rate','點購率'],['store','門市現場'],['nidin','你訂'],['uber','Uber'],['panda','熊貓']);
+  if(hasOther)c.push(['otherPf','其他平台']);
+  c.push(['rev','銷售額']);
+  if(R.cmp)c.push(['cTotal','比較期杯數','','g'],['diff','增減','','g'],['growth','成長率','','g']);
+  if(!R.fetchedAll)c.splice(1,1);
+  return c;
+}
+let LAST=[],LAST_COLS=[],LAST_HAS_OTHERPF=false;
+function cell(r,k){
+  if(k.startsWith('day'))return r.dayVals?r.dayVals[+k.slice(3)]:0;
+  return r[k];
+}
+function show(r,k){
+  const v=cell(r,k);
+  if(k==='rank'||k==='natRank')return v??'-';
+  if(k==='code')return esc(v);
+  if(k==='name')return esc(v)+(r.mine&&S.scope==='all'?'<span class="tag">我的</span>':'')+(r.open?'':'<span class="tag" style="background:#eee;color:#666">無營業資料</span>');
+  if(k==='rate')return r.storeCups?(v*100).toFixed(1)+'%':'-';
+  if(k==='diff')return `<span class="${v>0?'up':v<0?'down':''}">${v>0?'+':''}${fmt(v)}</span>`;
+  if(k==='growth')return v==null?'-':`<span class="${v>0?'up':v<0?'down':''}">${v>0?'+':''}${(v*100).toFixed(1)}%</span>`;
+  if(k==='total')return '<b>'+fmt(v)+'</b>';
+  return fmt(v);
+}
+function render(){
+  const sel=[...S.selected];
+  $('selShow').innerHTML=sel.length?sel.map(n=>`<span>${esc(n)}</span>`).join(''):'<span class="note" style="background:none;padding:0">← 先在左邊勾選品項</span>';
+  $('xlsBtn').disabled=!sel.length;
+  const thead=$('tbl').tHead,tbody=$('tbl').tBodies[0];
+  if(!sel.length){thead.innerHTML='';tbody.innerHTML='';$('kpis').innerHTML='';LAST=[];return}
+  const {rows:all,days}=compute();
+  LAST_HAS_OTHERPF=all.some(r=>r.otherPf>0);
+  let rows=S.scope==='mine'?all.filter(r=>r.mine):all;
+  const open=rows.filter(r=>r.open),closed=rows.filter(r=>!r.open);
+  [...open].sort((a,b)=>b.total-a.total||b.rev-a.rev).forEach((r,i)=>r.rank=i+1);
+  closed.forEach(r=>{r.rank=null;r.natRank=null});
+  const cols=columns(days);LAST_COLS=cols;
+  let {k,d}=S.sort;if(!cols.some(c=>c[0]===k)){k='total';d=-1;S.sort={k,d}}
+  open.sort((a,b)=>{const x=cell(a,k),y=cell(b,k);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return(typeof x==='string'?x.localeCompare(y):(x-y))*d});
+  LAST=[...open,...closed];
+  /* KPI */
+  const sum=f=>open.reduce((a,r)=>a+(r[f]||0),0);
+  const tot=sum('total'),cups=sum('storeCups');
+  const arr=open.map(r=>r.total).sort((a,b)=>a-b);const med=arr.length?(arr.length%2?arr[(arr.length-1)/2]:(arr[arr.length/2-1]+arr[arr.length/2])/2):0;
+  const ch=[['門市現場','store'],['你訂','nidin'],['Uber','uber'],['熊貓','panda']].concat(LAST_HAS_OTHERPF?[['其他平台','otherPf']]:[]).map(([n,f])=>n+' '+pct(sum(f),tot)).join('｜');
+  const k1=[['合計杯數',fmt(tot)+(S.range.cmp?gr(tot,sum('cTotal')):'')],['點購率',pct(tot,cups)],['銷售額','$'+fmt(sum('rev'))],['有營業門市',open.length+' 間'],['每店平均 / 中位數',(open.length?(tot/open.length).toFixed(1):'-')+' / '+fmt(med)+' 杯']];
+  $('kpis').innerHTML=k1.map(([a,b])=>`<div class="kpi"><span>${a}</span><b>${b}</b></div>`).join('')+`<div class="kpi" style="flex-basis:100%"><span>通路占比</span><b style="font-size:16px">${ch}</b></div>`;
+  thead.innerHTML='<tr>'+cols.map(([key,t,al,g])=>`<th data-k="${key}" class="${al||''} ${g||''}">${t}${key===k?(d<0?' ▼':' ▲'):''}</th>`).join('')+'</tr>';
+  tbody.innerHTML=LAST.map(r=>`<tr class="${r.mine&&S.scope==='all'?'mine':''} ${r.open&&!r.total?'zero':''}">`+cols.map(([key,,al])=>`<td class="${al||''}">${show(r,key)}</td>`).join('')+'</tr>').join('');
+}
+function gr(a,b){if(!b)return '';const g=(a-b)/b;return ` <small class="${g>=0?'up':'down'}">${g>=0?'+':''}${(g*100).toFixed(1)}%</small>`}
+
+/* ---------- 匯出 ---------- */
+function exportXls(){
+  if(!window.XLSX){alert('Excel 元件未載入，請確認網路連線');return}
+  const R=S.range,sel=[...S.selected];
+  const aoa=[['品項',sel.join('、')],['期間',R.start+' ～ '+R.end+'（'+(R.type==='reports'?'營業日':'系統日')+'）'+(R.daily?'，逐日':'')]];
+  if(R.cmp)aoa.push(['比較期間',$('cStart').value+' ～ '+$('cEnd').value]);
+  aoa.push(['範圍',S.scope==='mine'?'我的門市':'全台'],['說明','點購率＝選取品項杯數÷該店總杯數（不含「其它」分類）'],[],LAST_COLS.map(c=>c[1]));
+  for(const r of LAST)aoa.push(LAST_COLS.map(([k])=>{const v=cell(r,k);if(k==='name')return r.name+(r.open?'':'（無營業資料）');if(k==='rate')return r.storeCups?Math.round(v*1000)/10+'%':'';if(k==='growth')return v==null?'':Math.round(v*1000)/10+'%';return v??''}));
+  const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=LAST_COLS.map(([k])=>({wch:k==='name'?14:9}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'各店排名');
+  const nm=(sel.length===1?sel[0]:sel[0]+'等'+sel.length+'項')+'_'+R.start+'_'+R.end+(R.daily?'_逐日':'')+(R.cmp?'_比較':'')+'_'+(S.scope==='mine'?'我的門市':'全台');
+  XLSX.writeFile(wb,nm.replace(/[\\\/:*?"<>|]/g,'')+'.xlsx');
+}
+
+/* =========================================================
+   活動成效分析
+   ========================================================= */
+const CH=[['store','門市現場'],['nidin','你訂'],['uber','Uber'],['panda','熊貓'],['otherPf','其他平台']];
+const CHUNK=27;            /* 一次最多合查 27 間（實測 27 間合查與逐店相加完全一致；217 間一次查會卡住伺服器） */
+const SEC_CHUNK=2.6;
+const P={daily:{},base:{},act:{},plan:null,items:new Set(),charts:[]};
+async function qMulti(stores,start,end,type){
+  const key='M|'+stores.map(s=>s.id).join(',')+'|'+start+'|'+end+'|'+type;
+  if(S.cache[key])return S.cache[key];
+  const body=form({start_date:start,end_date:end,hierarchy_id:stores[0].hid,company_id:JSON.stringify(stores.map(s=>s.id)),...BASE});
+  const r=await fetch(API+'/statistics/getItemRefinedList?type='+encodeURIComponent(type),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded; charset=UTF-8','Accept':'application/json','Access-Token':S.token},body});
+  const j=await r.json();
+  if(j&&j.success===false){const c=j.error&&j.error.code;if(c==100)throw new AuthErr('登入已過期');throw new Error(j.error&&j.error.message||'查詢失敗')}
+  const rows=[];
+  for(const cat of (j.data||[]))for(const d of (cat.detail||[]))rows.push({n:String(d.item_name),c:String(d.category_name||cat.category_name||''),q:+d.num||0,r:+(d.totalRevenue??d.revenue)||0});
+  S.cache[key]=rows;return rows;
+}
+function chunks(stores){const by={};stores.forEach(s=>(by[s.hid]=by[s.hid]||[]).push(s));const out=[];Object.values(by).forEach(g=>{for(let i=0;i<g.length;i+=CHUNK)out.push(g.slice(i,i+CHUNK))});return out}
+function addDays(s,n){const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)}
+function promoPlan(){
+  const aS=$('pActS').value,aE=$('pActE').value,n=+$('pBaseN').value;
+  if(!aS||!aE||aS>aE)return {err:'請確認活動期間'};
+  const actDays=daysBetween(aS,aE);if(actDays.length>31)return {err:'活動期間最多 31 天'};
+  const bS=addDays(aS,-n),bE=addDays(aS,-1);
+  const stores=$('pScope').value==='mine'?S.stores.filter(s=>MINE.has(s.code)):S.stores;
+  return {aS,aE,bS,bE,n,actDays,baseDays:daysBetween(bS,bE),stores,type:$('dType').value,ch:$('pCh').value,kw:$('pKw').value.replace(/\s+/g,'')};
+}
+function promoEstimate(){
+  const p=promoPlan();if(p.err){$('pEst').textContent='';return}
+  const ck=chunks(p.stores);let t=0;
+  for(const d of [...p.baseDays,...p.actDays])for(const g of ck)if(!S.cache['M|'+g.map(s=>s.id).join(',')+'|'+d+'|'+d+'|'+p.type])t+=SEC_CHUNK;
+  for(const s of p.stores){if(!S.cache[[s.id,p.bS,p.bE,p.type].join('|')])t+=SEC_PER_QUERY;if(!S.cache[[s.id,p.aS,p.aE,p.type].join('|')])t+=SEC_PER_QUERY}
+  const today=ymd(new Date());
+  $('pEst').textContent='基準期 '+p.bS+' ～ '+p.bE+'（'+p.n+' 天）對比活動期 '+p.aS+' ～ '+p.aE+'（'+p.actDays.length+' 天），'+p.stores.length+' 間門市。'+(t?'預估約 '+(t<60?Math.round(t)+' 秒':Math.round(t/6)/10+' 分鐘')+'。':'資料已撈過。')+(p.aE>=today?'　⚠ 活動期包含今天，今天還沒結束，數字會偏低。':'');
+}
+async function runPromo(retried){
+  const p=promoPlan();$('pErr').textContent='';
+  if(p.err){$('pErr').textContent=p.err;return}
+  const ck=chunks(p.stores);
+  const jobs=[];
+  for(const d of [...p.baseDays,...p.actDays])for(const g of ck)jobs.push({t:'day',d,g});
+  for(const s of p.stores){jobs.push({t:'base',s});jobs.push({t:'act',s})}
+  const daily={},base={},act={};let done=0,authFail=false;const failed=[];
+  $('pRun').disabled=true;$('pProg').style.display='block';
+  const tick=()=>{$('pProg').firstElementChild.style.width=(done/jobs.length*100)+'%';$('pStatus').textContent='撈取中… '+done+' / '+jobs.length};
+  tick();const t0=performance.now();
+  for(const jb of jobs){
+    if(authFail)break;let ok=false;
+    for(let a=0;a<3&&!ok&&!authFail;a++){try{
+      if(jb.t==='day'){const rows=await qMulti(jb.g,jb.d,jb.d,p.type);(daily[jb.d]=daily[jb.d]||[]).push(...rows)}
+      else if(jb.t==='base')base[jb.s.id]=await q(jb.s,p.bS,p.bE,p.type);
+      else act[jb.s.id]=await q(jb.s,p.aS,p.aE,p.type);
+      ok=true}catch(e){if(e instanceof AuthErr)authFail=true;else await new Promise(r=>setTimeout(r,800*(a+1)))}}
+    if(!ok&&!authFail)failed.push(jb.t==='day'?jb.d+' 區域合計':(jb.t==='base'?'基準期 ':'活動期 ')+jb.s.code+' '+jb.s.name);
+    done++;tick();
+  }
+  $('pRun').disabled=false;$('pProg').style.display='none';
+  if(authFail){const c=ls.get('cred',null);if(!retried&&c&&c.password){try{await doLogin(c);return runPromo(true)}catch(e){}}logout('登入已過期，請重新登入後再查詢。');return}
+  Object.assign(P,{daily,base,act,plan:p});
+  if(failed.length)$('pErr').textContent='以下撈取失敗（已重試 3 次），結果可能偏低：'+failed.join('、');
+  $('pStatus').textContent='完成，用時 '+((performance.now()-t0)/1000).toFixed(1)+' 秒';
+  /* 符合關鍵字的品項（大中杯合併） */
+  const names=new Set();
+  const scan=rows=>rows.forEach(x=>{const {base}=split(x.n);if(p.kw&&base.includes(p.kw))names.add(base)});
+  Object.values(daily).forEach(scan);Object.values(act).forEach(scan);Object.values(base).forEach(scan);
+  P.items=new Set(names);
+  $('pItems').innerHTML=[...names].sort().map(n=>`<label><input type="checkbox" data-pi="${esc(n)}"${P.items.has(n)?' checked':''}> ${esc(n)}</label>`).join('')||'<span class="note">找不到含「'+esc(p.kw)+'」的品項</span>';
+  $('pResult').classList.remove('hidden');renderPromo();promoEstimate();
+}
+function emptyCh(){const o={};CH.forEach(([k])=>o[k]=0);return o}
+function agg(rows){
+  /* 回傳：選取品項各通路杯數與金額、全部飲品各通路杯數與金額 */
+  const o={iq:emptyCh(),ir:emptyCh(),aq:emptyCh(),ar:emptyCh()};
+  for(const x of rows||[]){
+    const ch=channel(x.c);
+    if(!isOther(x.c)){o.aq[ch]+=x.q;o.ar[ch]+=x.r}
+    if(P.items.has(split(x.n).base)){o.iq[ch]+=x.q;o.ir[ch]+=x.r}
+  }
+  return o;
+}
+const tot=o=>Object.values(o).reduce((a,b)=>a+b,0);
+const signed=(v,d=1)=>(v>0?'+':'')+(Math.abs(v)>=100?fmt(Math.round(v)):v.toFixed(d));
+const sp=(v,d=1)=>v==null||!isFinite(v)?'-':`<span class="${v>0?'up':v<0?'down':''}">${signed(v,d)}</span>`;
+const spPct=v=>v==null||!isFinite(v)?'-':`<span class="${v>0?'up':v<0?'down':''}">${v>0?'+':''}${(v*100).toFixed(1)}%</span>`;
+let PEXPORT={};
+function renderPromo(){
+  const p=P.plan;if(!p)return;
+  const usedCh=CH.filter(([k])=>k!=='otherPf'||Object.values(P.daily).some(rows=>rows.some(x=>channel(x.c)==='otherPf')));
+  const chName=Object.fromEntries(CH)[p.ch];
+  /* 每日 */
+  const days=[...p.baseDays,...p.actDays];
+  const per=days.map(d=>agg(P.daily[d]));
+  const sumP=(idx)=>{const s={iq:emptyCh(),ir:emptyCh(),aq:emptyCh(),ar:emptyCh()};idx.forEach(i=>{for(const f in s)for(const k in s[f])s[f][k]+=per[i][f][k]});return s};
+  const bIdx=p.baseDays.map((_,i)=>i),aIdx=p.actDays.map((_,i)=>i+p.baseDays.length);
+  const B=sumP(bIdx),A=sumP(aIdx),nb=p.baseDays.length,na=p.actDays.length;
+  /* 判讀 */
+  const d=k=>A.iq[k]/na-B.iq[k]/nb;
+  const dAll=k=>A.aq[k]/na-B.aq[k]/nb;
+  const iT=tot(A.iq)/na-tot(B.iq)/nb,aT=tot(A.aq)/na-tot(B.aq)/nb;
+  const g=(a,b)=>b?a/b:null;
+  const chUp=d(p.ch),stDown=d('store');
+  let shift='';
+  if(p.ch!=='store'&&chUp>0&&stDown<0){const share=Math.min(1,-stDown/chUp);shift=`<p>📍 ${chName}每天多賣的 ${chUp.toFixed(1)} 杯裡，最多約 <b>${Math.round(share*100)}%</b> 可能是從門市現場移轉過去（門市現場同期每天少 ${(-stDown).toFixed(1)} 杯）。其餘才是活動帶來的新增量。</p>`}
+  else if(p.ch!=='store'&&chUp>0&&stDown>=0){shift=`<p>📍 ${chName}增加，門市現場沒有減少，看起來是<b>新增量</b>，沒有吃掉現場。</p>`}
+  else if(chUp<=0){shift=`<p>📍 ${chName}沒有比基準期增加。</p>`}
+  const priceB=g(B.ir[p.ch],B.iq[p.ch]),priceA=g(A.ir[p.ch],A.iq[p.ch]);
+  const today=ymd(new Date());
+  $('pVerdict').innerHTML=`<b class="big">活動期 vs 基準期（每日平均）</b>
+   <p>選取品項：${chName} ${sp(chUp)} 杯/天（${spPct(g(chUp,B.iq[p.ch]/nb))}），門市現場 ${sp(stDown)} 杯/天（${spPct(g(stDown,B.iq.store/nb))}），所有通路合計 ${sp(iT)} 杯/天（${spPct(g(iT,tot(B.iq)/nb))}）。</p>
+   <p>全部飲品：${chName} ${sp(dAll(p.ch))} 杯/天，門市現場 ${sp(dAll('store'))} 杯/天，全店合計 ${sp(aT)} 杯/天（${spPct(g(aT,tot(B.aq)/nb))}）。</p>
+   <p>${chName}的選取品項平均單杯售價：基準期 ${priceB?'$'+priceB.toFixed(1):'-'} → 活動期 ${priceA?'$'+priceA.toFixed(1):'-'}${priceB&&priceA?'（'+spPct((priceA-priceB)/priceB)+'）':''}。單價下降代表優惠有算在品項上；如果優惠是整單折扣或平台吸收，單價可能看不出變化。</p>
+   ${shift}
+   <p class="note">提醒：基準期 ${p.bS}～${p.bE}，活動期 ${p.aS}～${p.aE}。${p.aE>=today?'活動期包含今天，今天還沒結束，活動期數字會偏低。':''}天數不是 7 的倍數時，平日假日比例不同會影響比較；新品本身也會隨上市天數自然變化，判讀時請一併考慮。</p>`;
+  /* 圖表 */
+  if(window.Chart){
+    P.charts.forEach(c=>c.destroy());P.charts=[];
+    const colors={store:'#14202e',nidin:'#8e44ad',uber:'#1f9d55',panda:'#e0115f',otherPf:'#999'};
+    const labels=days.map(md);
+    const vline={id:'vline',afterDraw(ch){const x=ch.scales.x.getPixelForValue(p.baseDays.length);const c=ch.ctx;c.save();c.strokeStyle='#ff7a1a';c.setLineDash([5,4]);c.lineWidth=2;c.beginPath();c.moveTo(x,ch.chartArea.top);c.lineTo(x,ch.chartArea.bottom);c.stroke();c.fillStyle='#ff7a1a';c.font='12px sans-serif';c.fillText('活動開始',x+4,ch.chartArea.top+12);c.restore()}};
+    const mk=(id,f)=>new Chart($(id),{type:'line',data:{labels,datasets:usedCh.map(([k,n])=>({label:n,data:per.map(o=>o[f][k]),borderColor:colors[k],backgroundColor:colors[k],borderWidth:k===p.ch?3:2,pointRadius:2,tension:.2}))},options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true}}},plugins:[vline]});
+    P.charts.push(mk('pChart1','iq'),mk('pChart2','aq'));
+  }
+  /* 通路對比表 */
+  const cmpTable=(id,fq,fr)=>{
+    const tb=tot(B[fq]),ta=tot(A[fq]);
+    const rows=[...usedCh,['_all','合計']].map(([k,n])=>{
+      const bq=k==='_all'?tb:B[fq][k],aq=k==='_all'?ta:A[fq][k],br=k==='_all'?tot(B[fr]):B[fr][k],ar=k==='_all'?tot(A[fr]):A[fr][k];
+      const bd=bq/nb,ad=aq/na;
+      return {n,bd,ad,diff:ad-bd,g:bd?(ad-bd)/bd:null,bs:k==='_all'?1:(tb?bq/tb:0),as:k==='_all'?1:(ta?aq/ta:0),bp:bq?br/bq:null,ap:aq?ar/aq:null,hl:k===p.ch};
+    });
+    $(id).innerHTML='<thead><tr><th class="l">通路</th><th>基準期日均杯數</th><th>活動期日均杯數</th><th>增減</th><th>增減%</th><th>基準期占比</th><th>活動期占比</th><th>占比變化</th><th>基準期單杯均價</th><th>活動期單杯均價</th></tr></thead><tbody>'+
+      rows.map(r=>`<tr class="${r.hl?'flag':''}"><td class="l">${r.n}</td><td>${r.bd.toFixed(1)}</td><td>${r.ad.toFixed(1)}</td><td>${sp(r.diff)}</td><td>${spPct(r.g)}</td><td>${(r.bs*100).toFixed(1)}%</td><td>${(r.as*100).toFixed(1)}%</td><td>${r.n==='合計'?'-':sp((r.as-r.bs)*100)+' 個百分點'}</td><td>${r.bp?'$'+r.bp.toFixed(1):'-'}</td><td>${r.ap?'$'+r.ap.toFixed(1):'-'}</td></tr>`).join('')+'</tbody>';
+    return rows;
+  };
+  const r1=cmpTable('pT1','iq','ir'),r2=cmpTable('pT2','aq','ar');
+  /* 各店 */
+  const sRows=p.stores.map(s=>{
+    const b=agg(P.base[s.id]),a=agg(P.act[s.id]);
+    const o={code:s.code,name:s.name.replace(/^得正#/,'').replace(/計劃$/,''),mine:MINE.has(s.code),open:!!((P.base[s.id]||[]).length||(P.act[s.id]||[]).length)};
+    o.chB=b.iq[p.ch]/nb;o.chA=a.iq[p.ch]/na;o.chD=o.chA-o.chB;
+    o.stB=b.iq.store/nb;o.stA=a.iq.store/na;o.stD=o.stA-o.stB;
+    o.iB=tot(b.iq)/nb;o.iA=tot(a.iq)/na;o.iD=o.iA-o.iB;
+    o.allB=tot(b.aq)/nb;o.allA=tot(a.aq)/na;o.allG=o.allB?(o.allA-o.allB)/o.allB:null;
+    o.shB=tot(b.aq)?b.aq[p.ch]/tot(b.aq):0;o.shA=tot(a.aq)?a.aq[p.ch]/tot(a.aq):0;
+    o.flag=p.ch!=='store'&&o.chD>0&&o.stD<0;
+    return o;
+  }).filter(o=>o.open).sort((x,y)=>y.chD-x.chD);
+  const f1=v=>v.toFixed(1);
+  $('pT3').innerHTML=`<thead><tr><th class="l">代號</th><th class="l">門市</th><th>${chName}<br>基準</th><th>${chName}<br>活動</th><th>${chName}<br>增減</th><th>門市現場<br>基準</th><th>門市現場<br>活動</th><th>門市現場<br>增減</th><th>品項合計<br>增減</th><th>全店飲品<br>增減%</th><th>全店${chName}占比<br>基準→活動</th></tr></thead><tbody>`+
+    sRows.map(o=>`<tr class="${o.flag?'flag':''}"><td class="l">${esc(o.code)}</td><td class="l">${esc(o.name)}${o.mine&&p.stores.length>MINE.size?'<span class="tag">我的</span>':''}</td><td>${f1(o.chB)}</td><td>${f1(o.chA)}</td><td>${sp(o.chD)}</td><td>${f1(o.stB)}</td><td>${f1(o.stA)}</td><td>${sp(o.stD)}</td><td>${sp(o.iD)}</td><td>${spPct(o.allG)}</td><td>${(o.shB*100).toFixed(1)}% → ${(o.shA*100).toFixed(1)}%</td></tr>`).join('')+'</tbody>';
+  PEXPORT={p,days,per,usedCh,r1,r2,sRows,chName};
+}
+function exportPromo(){
+  if(!window.XLSX){alert('Excel 元件未載入，請確認網路連線');return}
+  const {p,days,per,usedCh,r1,r2,sRows,chName}=PEXPORT;if(!p)return;
+  const wb=XLSX.utils.book_new();
+  const head=[['品項',[...P.items].join('、')],['活動通路',chName],['基準期',p.bS+' ～ '+p.bE],['活動期',p.aS+' ～ '+p.aE],['範圍',$('pScope').value==='mine'?'我的門市':'全台'],[]];
+  const t=rows=>[['通路','基準期日均杯數','活動期日均杯數','增減','增減%','基準期占比','活動期占比','基準期單杯均價','活動期單杯均價'],...rows.map(r=>[r.n,+r.bd.toFixed(1),+r.ad.toFixed(1),+r.diff.toFixed(1),r.g==null?'':Math.round(r.g*1000)/10+'%',Math.round(r.bs*1000)/10+'%',Math.round(r.as*1000)/10+'%',r.bp?+r.bp.toFixed(1):'',r.ap?+r.ap.toFixed(1):''])];
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([...head,['選取品項'],...t(r1),[],['全部飲品'],...t(r2)]),'通路對比');
+  const dh=['日期','期間',...usedCh.map(c=>'品項-'+c[1]),...usedCh.map(c=>'全部飲品-'+c[1])];
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([...head,dh,...days.map((d,i)=>[d,i<p.baseDays.length?'基準':'活動',...usedCh.map(c=>per[i].iq[c[0]]),...usedCh.map(c=>per[i].aq[c[0]])])]),'每日趨勢');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([...head,['代號','門市',chName+'基準日均',chName+'活動日均',chName+'增減','現場基準日均','現場活動日均','現場增減','品項合計增減','全店飲品增減%',chName+'占比基準',chName+'占比活動','可能移轉'],...sRows.map(o=>[o.code,o.name,+o.chB.toFixed(1),+o.chA.toFixed(1),+o.chD.toFixed(1),+o.stB.toFixed(1),+o.stA.toFixed(1),+o.stD.toFixed(1),+o.iD.toFixed(1),o.allG==null?'':Math.round(o.allG*1000)/10+'%',Math.round(o.shB*1000)/10+'%',Math.round(o.shA*1000)/10+'%',o.flag?'是':''])]),'各店明細');
+  XLSX.writeFile(wb,('活動成效_'+p.kw+'_'+chName+'_'+p.aS+'_'+p.aE).replace(/[\\\/:*?"<>|]/g,'')+'.xlsx');
+}
+
+/* ---------- 事件 ---------- */
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));$('tabRank').classList.toggle('hidden',b.dataset.tab!=='rank');$('tabPromo').classList.toggle('hidden',b.dataset.tab!=='promo');if(b.dataset.tab==='promo')promoEstimate()});
+['pActS','pActE','pBaseN','pScope','pKw'].forEach(id=>$(id).addEventListener('change',promoEstimate));
+$('pRun').onclick=()=>runPromo(false);
+$('pItems').onchange=e=>{const n=e.target.dataset.pi;if(!n)return;e.target.checked?P.items.add(n):P.items.delete(n);renderPromo()};
+$('pCh').onchange=()=>{if(P.plan){P.plan.ch=$('pCh').value;renderPromo()}};
+$('pXls').onclick=exportPromo;
+{const t=ymd(new Date());$('pActS').value=t;$('pActE').value=t}
+$('lgBtn').onclick=login;
+['lgCode','lgUser','lgPass'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')login()}));
+$('logoutBtn').onclick=()=>logout('');
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('quick').classList.contains('hidden')&&!$('login').classList.contains('hidden'))quickLogin()});
+$('runBtn').onclick=()=>run(false);
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{
+  const t=new Date();t.setHours(12);let s,e;const y=new Date(t);y.setDate(y.getDate()-1);
+  const v=b.dataset.q;
+  if(v==='y'){s=e=y}else if(v==='7'){e=y;s=new Date(y);s.setDate(s.getDate()-6)}
+  else if(v==='m'){s=new Date(t.getFullYear(),t.getMonth(),1,12);e=y<s?s:y}
+  else{s=new Date(t.getFullYear(),t.getMonth()-1,1,12);e=new Date(t.getFullYear(),t.getMonth(),0,12)}
+  $('dStart').value=ymd(s);$('dEnd').value=ymd(e);estimate();
+});
+['dStart','dEnd','cStart','cEnd','dType','fetchScope'].forEach(id=>$(id).addEventListener('change',estimate));
+$('useCmp').onchange=()=>{if($('useCmp').checked)$('useDaily').checked=false;$('cmpBox').classList.toggle('hidden',!$('useCmp').checked);estimate()};
+$('useDaily').onchange=()=>{if($('useDaily').checked){$('useCmp').checked=false;$('cmpBox').classList.add('hidden')}estimate()};
+$('itemSearch').oninput=drawItems;
+$('itemList').addEventListener('click',e=>{const p=e.target.closest('[data-pin]');if(!p)return;e.preventDefault();const n=p.dataset.pin;PINS.has(n)?PINS.delete(n):PINS.add(n);ls.set('pins',[...PINS]);drawItems()});
+$('itemList').onchange=e=>{const n=e.target.dataset.n;if(!n)return;e.target.checked?S.selected.add(n):S.selected.delete(n);render()};
+$('selMatch').onclick=()=>{$('itemList').querySelectorAll('input[data-n]').forEach(i=>{i.checked=true;S.selected.add(i.dataset.n)});render()};
+$('selClear').onclick=()=>{S.selected.clear();drawItems();render()};
+document.querySelectorAll('[data-scope]').forEach(b=>b.onclick=()=>{if(b.dataset.scope==='all'&&S.range&&!S.range.fetchedAll){$('runErr').textContent='這次只撈了我的門市，要看全台請把「撈取範圍」改成全台再撈一次。';return}S.scope=b.dataset.scope;document.querySelectorAll('[data-scope]').forEach(x=>x.classList.toggle('on',x===b));render()});
+$('tbl').tHead.onclick=e=>{const k=e.target.closest('th')?.dataset.k;if(!k)return;S.sort={k,d:S.sort.k===k?-S.sort.d:(['rank','natRank','code','name'].includes(k)?1:-1)};render()};
+$('xlsBtn').onclick=exportXls;
+$('mineEdit').value=[...MINE].join(', ');
+$('mineSave').onclick=()=>{const v=$('mineEdit').value.split(/[^0-9]+/).filter(Boolean).map(x=>x.padStart(3,'0'));MINE=new Set(v);ls.set('mine',v);$('mineEdit').value=v.join(', ');if(S.res)render();estimate()};
+
+/* 初始 */
+showLogin();
+$('quickBtn').onclick=quickLogin;
+$('changeAcc').onclick=e=>{e.preventDefault();const c=ls.get('cred',null);ls.set('cred',c?{code:c.code,username:c.username}:null);showLogin('')};
+{const y=new Date();y.setDate(y.getDate()-1);$('dStart').value=$('dEnd').value=ymd(y)}
+const sess=ss.get('sess');if(sess&&sess.token){const ed=expDate(sess.expire);if(!ed||ed>new Date())setSession(sess)}
+}
+</script>
+</body>
+</html>
